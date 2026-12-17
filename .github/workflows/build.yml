@@ -2,7 +2,6 @@ name: Build jar
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -22,8 +21,11 @@ jobs:
 
       - name: Build
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
-          echo "Folder proyek: $DIR"
+          echo "Isi repo:"; ls -la
+          for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z"; done
+          S=$(find . -name settings.gradle -not -path './.git/*' | head -1)
+          if [ -z "$S" ]; then echo "settings.gradle TIDAK ADA di repo"; exit 1; fi
+          DIR=$(dirname "$S")
           echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
           cd "$DIR"
           gradle build --no-daemon
