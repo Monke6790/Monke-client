@@ -1,14 +1,24 @@
-name: Build jar
+name: Build MONKE CLIENT
 
 on:
-  push:
   workflow_dispatch:
+  push:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Works if you uploaded monke-client.zip as-is, or the extracted project files.
+      - name: Prepare project
+        run: |
+          if [ -f monke-client.zip ]; then
+            unzip -q monke-client.zip
+            echo "PROJECT_DIR=monke-client" >> "$GITHUB_ENV"
+          else
+            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -20,20 +30,13 @@ jobs:
           gradle-version: 9.2.1
 
       - name: Build
-        run: |
-          echo "Isi repo:"; ls -la
-          for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z"; done
-          S=$(find . -name settings.gradle -not -path './.git/*' | head -1)
-          if [ -z "$S" ]; then echo "settings.gradle TIDAK ADA di repo"; exit 1; fi
-          DIR=$(dirname "$S")
-          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
-          cd "$DIR"
-          gradle build --no-daemon
+        run: gradle build --no-daemon
+        working-directory: ${{ env.PROJECT_DIR }}
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
-          name: monke-client-jar
+          name: monke-client
           path: |
             ${{ env.PROJECT_DIR }}/build/libs/*.jar
             !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
