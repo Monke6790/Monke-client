@@ -21,12 +21,17 @@ jobs:
           gradle-version: 9.2.1
 
       - name: Build
-        run: gradle build --no-daemon
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
+          echo "Folder proyek: $DIR"
+          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+          cd "$DIR"
+          gradle build --no-daemon
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
           name: monke-client-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            ${{ env.PROJECT_DIR }}/build/libs/*.jar
+            !${{ env.PROJECT_DIR }}/build/libs/*-sources.jar
